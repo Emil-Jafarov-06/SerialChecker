@@ -29,13 +29,7 @@ public class SerialChecker {
 
         boolean[][] graph = buildPrecedenceGraph(operations, transaction);
 
-        for (int from = 1; from <= transaction; from++) {
-            for (int to = 1; to <= transaction; to++) {
-                if (graph[from][to]) {
-                    System.out.println("T" + from + " -> T" + to);
-                }
-            }
-        }
+        System.out.println(hasCycle(graph) ? 0 : 1);
     }
 
     static boolean[][] buildPrecedenceGraph(List<Operation> operations, int transactionCount) {
@@ -57,6 +51,32 @@ public class SerialChecker {
                 && (a.getType() == OperationType.WRITE || b.getType() == OperationType.WRITE)) {
             return true;
         }
+        return false;
+    }
+
+    static boolean hasCycle(boolean[][] graph) {
+        int[] state = new int[graph.length];
+
+        for (int t = 1; t < graph.length; t++) {
+            if (state[t] == 0) {
+                if (reachesCycle(graph, t, state)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    static boolean reachesCycle(boolean[][] graph, int t, int[] state) {
+        state[t] = 1;
+
+        for (int next = 1; next < graph.length; next++) {
+            if (!graph[t][next]) continue;
+            if (state[next] == 1) return true;
+            if (state[next] == 0
+                    && reachesCycle(graph, next, state)) return true;
+        }
+        state[t] = 2;
         return false;
     }
 }
