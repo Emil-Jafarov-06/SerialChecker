@@ -27,8 +27,36 @@ public class SerialChecker {
             operations.add(new Operation(transaction, time, type, item));
         }
 
-        for (Operation op : operations) {
-            System.err.println(op);
+        boolean[][] graph = buildPrecedenceGraph(operations, transaction);
+
+        for (int from = 1; from <= transaction; from++) {
+            for (int to = 1; to <= transaction; to++) {
+                if (graph[from][to]) {
+                    System.out.println("T" + from + " -> T" + to);
+                }
+            }
         }
+    }
+
+    static boolean[][] buildPrecedenceGraph(List<Operation> operations, int transactionCount) {
+        boolean[][] directedConflictGraph = new boolean[transactionCount + 1][transactionCount + 1];
+
+        for (Operation a : operations) {
+            for (Operation b : operations) {
+                if (a.getTime() < b.getTime() && conflicts(a, b)) {
+                    directedConflictGraph[a.getTransaction()][b.getTransaction()] = true;
+                }
+            }
+        }
+        return directedConflictGraph;
+    }
+
+    static boolean conflicts(Operation a, Operation b) {
+        if (a.getTransaction() != b.getTransaction()
+                && a.getItem().equals(b.getItem())
+                && (a.getType() == OperationType.WRITE || b.getType() == OperationType.WRITE)) {
+            return true;
+        }
+        return false;
     }
 }

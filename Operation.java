@@ -12,6 +12,22 @@ public class Operation {
         this.item = item;
     }
 
+    public int getTransaction() {
+        return transaction;
+    }
+
+    public int getTime() {
+        return time;
+    }
+
+    public OperationType getType() {
+        return type;
+    }
+
+    public String getItem() {
+        return item;
+    }
+
     @Override
     public String toString() {
         return "T" + transaction + " " + time + " " + type + "(" + item + ")";
